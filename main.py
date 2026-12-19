@@ -3,14 +3,13 @@ import requests
 import telebot
 
 TOKEN = os.getenv("BOT_TOKEN")
-
 bot = telebot.TeleBot(TOKEN)
 
 @bot.message_handler(commands=['start'])
 def start(message):
     bot.reply_to(
         message,
-        "🎵 به ربات موزیک خوش آمدید!\n\n"
+        "🎵 به ربات آهنگ‌یاب خوش آمدید!\n"
         "نام آهنگ یا خواننده را ارسال کنید."
     )
 
@@ -19,6 +18,7 @@ def search_music(message):
     query = message.text
 
     url = "https://itunes.apple.com/search"
+
     params = {
         "term": query,
         "media": "music",
@@ -26,11 +26,16 @@ def search_music(message):
     }
 
     try:
-        response = requests.get(url, params=params, timeout=15)
+        response = requests.get(
+            url,
+            params=params,
+            timeout=15
+        )
+
         data = response.json()
 
         if data["resultCount"] == 0:
-            bot.reply_to(message, "❌ آهنگی پیدا نشد.")
+            bot.reply_to(message, "آهنگی پیدا نشد 😔")
             return
 
         for song in data["results"]:
@@ -46,6 +51,6 @@ def search_music(message):
             )
 
     except Exception:
-        bot.reply_to(message, "خطا در جست‌وجو!")
+        bot.reply_to(message, "خطا در جست‌وجوی آهنگ!")
 
 bot.infinity_polling()
